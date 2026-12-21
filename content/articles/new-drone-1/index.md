@@ -2,7 +2,7 @@
 title: "ドローン班活動日誌　第一回"
 date: "2026-12-18"
 draft: true
-thumbnail:
+thumbnail: "images/モーター.webp"
 ---
 
 こんにちは。ドローン班です。
@@ -11,20 +11,38 @@ thumbnail:
 
 現在の進捗は以下のとおりです。
 
-1. モーターの動作
+1. モーターの動作(70%)
 
-   <iframe width="560" height="315" src="https://www.youtube.com/embed/wHTmOHjaAqA?si=sVLIVL3n-u67GkFo" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+   https://youtu.be/XnC18G6StmQ
+   
+   実際にモーターを動かすことができ、調節も可能になりました。ただ、コントロール画面の不安定さが残っています。
 
+   <details>
+    <summary>詳細</summary>
    上の動画は実際にモーターを動かした時の動作音になります。近くで聞くと非常に怖いです。時々振動でネジが緩むことがあって本当に肝が冷えます。
 
-   <small>(一回飛んできたことがあります。)</small>
+   <small><small>(一回飛んできたことがあります。)</small></small>
 
    ![ネジの緩んでしまったモーター](./images/緩んだネジ.webp "ネジの緩んでしまったモーター")
 
-   <div style="display: flex;">
    このモーターはESP32というマイコンで制御しています。ESP32はかなり特色のあるマイコンで安価にwifi通信が実現できます。これを使うとweb上での操作が可能になります
-   <img src="./images/IMG_2322_結果.webp" title="黒い方がESP32" alt="ESP" width="50%" />
-   <img src="./images/コントロール画面.webp" title="コントロール画面" alt="操作画面" width="50%" />
-     </div>
 
-2. 
+   ![ネジの緩んでしまったモーター](./images/結合した写真.png "←ESP32	コントロール画面→")
+
+   画像のようにブラウザ上で回転速度を制御できます。ちなみに動画の音でもまだ最大速度ではありません。
+
+   最大にすると直流安定化電源の限界(12V3A)を超えます。
+
+   </details>
+
+2. 基盤の設計(50%)
+   
+   ![ドローン回路図](./images/ドローン回路図.webp "ドローン回路図")
+   
+   大まかに最初の基盤の設計が完了し、サイズの確認と発注を待つ段階へときています。
+   
+
+   <details>
+        <summary>詳細</summary>
+
+   </details>
