@@ -14,7 +14,7 @@ thumbnail: "images/モーター.webp"
 1. モーターの動作(70%)
 
    https://youtu.be/XnC18G6StmQ
-   
+
    実際にモーターを動かすことができ、調節も可能になりました。ただ、コントロール画面の不安定さが残っています。
 
    <details>
@@ -36,11 +36,10 @@ thumbnail: "images/モーター.webp"
    </details>
 
 2. 基盤の設計(50%)
-   
+
    ![ドローン回路図](./images/ドローン回路図.webp "ドローン回路図")
-   
+
    大まかに最初の基盤の設計が完了し、サイズの確認と発注を待つ段階へときています。
-   
 
    <details>
         <summary>詳細</summary>
