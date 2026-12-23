@@ -9,6 +9,8 @@ import { getArticle } from "@/lib/articles/article-files";
 import { pageMetadata } from "@/lib/metadata";
 import { ARTICLE_LIST_URL, getArticleUrl } from "@/lib/articles/urls";
 
+import { articleVersion } from "./_version";
+import ArticlePreview from "./_components/ArticlePreview";
 import ArticleBody from "./_components/ArticleBody";
 import TableOfContents from "./_components/TableOfContents";
 
@@ -42,8 +44,12 @@ export default async function ArticlePage({
   const { slug } = await params;
   const article = await getPageArticle(slug);
 
+  const version =
+    process.env.NODE_ENV === "development" ? articleVersion(article) : null;
+
   return (
     <PageContainer>
+      {version && <ArticlePreview slug={slug} version={version} />}
       <div className="relative max-w-[818px]">
         <article className="border-line bg-surface flex flex-col gap-12 overflow-hidden border-y px-6 sm:px-8 pt-16 pb-12 sm:rounded-3xl sm:border-x md:px-12">
           <header
@@ -70,7 +76,7 @@ export default async function ArticlePage({
           </footer>
         </article>
         <TableOfContents
-          key={article.slug}
+          key={version ?? article.slug}
           bodyId={ARTICLE_BODY_ID}
           headerId={ARTICLE_HEADER_ID}
         />
