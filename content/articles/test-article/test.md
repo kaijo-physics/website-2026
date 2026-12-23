@@ -621,6 +621,42 @@ https://www.youtube.com/watch?v=JuJQAXy_El4
 
 <p align="center">中央揃え指定（p）</p>
 
+### 折りたたみの中の表とリスト
+
+<details open>
+<summary>測定結果を閉じる・開く</summary>
+
+1. 表の左列で測定条件を確認します。
+2. 右列で数値の右揃えと小数点の位置を確認します。
+
+| 条件 | 電圧（V） | 電流（mA） |
+| :--- | ---: | ---: |
+| 無負荷 | 5.00 | 0.00 |
+| 負荷あり | 4.85 | 120.50 |
+
+<small>注記も表と一緒に折りたたまれます。</small>
+
+</details>
+
+### セル結合と長文の折り返し
+
+<table>
+  <thead><tr><th>分類</th><th>項目</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><th rowspan="2">機構</th><td>水平移動</td><td>長い説明を入れたセルが折り返されたときに、左側の結合セルと隣り合う行の境界を確認します。</td></tr>
+    <tr><td>昇降</td><td>短い説明です。</td></tr>
+    <tr><th>備考</th><td colspan="2">このセルは右側の2列にまたがります。</td></tr>
+  </tbody>
+</table>
+
+### タグと文字装飾
+
+<small>小さい注記</small>、<u>下線</u>、<abbr title="Pulse Width Modulation">PWM</abbr>、<bdo dir="rtl">ABC123</bdo>
+
+以下の `textarea` はタグが除去され、中の文字だけが残ります。
+
+<textarea>入力欄ではなく本文として表示される文字</textarea>
+
 ### HTMLの許可リスト
 
 <p><span style="color: red">この文字は本文と同じ色で表示されます。</span></p>

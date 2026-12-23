@@ -70,7 +70,39 @@ content/articles/hoge-article/
 
 目次の現在位置の更新とコードのコピーは、ブラウザ側で動作します。URL を単独で貼ったときのリンクカードは、[link-preview.ts](../lib/articles/link-preview.ts) がサーバー側でページを取得し、[preview-html.ts](../lib/articles/preview-html.ts) がタイトルと画像を読み取ります。
 
-表示内容は[トップページ](policy.md#トップページ)と[記事一覧](policy.md#記事一覧)、本文の変換規則は[Markdownの設計方針](markdown.md)、リンクの実装は[共通のLinkの使い方](policy.md#リンクを追加するとき)を参照してください。
+### Markdown と埋め込み
+
+GitHubとの互換性や、動画の埋め込みなどの追加機能については[Markdownの設計方針](markdown.md)を参照してください。
+
+- 本文画像も記事フォルダ基準の相対パスを使えます。外部 URL や `/` で始まるパスも指定できます。
+- 本文画像の `[]` 内は代替テキストです。画像パスの後に引用符で囲んだ説明を書くと、画像の下に表示されます。
+- PNG・JPEG・WebP・GIF・AVIFを配信します。Markdown、HTML、SVG、動画、PDFなどはコピー対象外です。
+- 本文には `<details>`・`<summary>`・`<kbd>` などの[許可されたHTML](markdown.md#htmlを選ぶ基準)を書けます。表示時にスクリプト、インラインスタイル、イベント属性、危険なURLを除外します。
+- `<iframe>` は共有メニューなどの埋め込みコードを本文に貼り付けて使います。`width`・`height`・`allow`・`allowfullscreen`・`referrerpolicy` などは、記述した値で表示します。埋め込み先のサイトが iframe 表示を許可している必要があります。
+- HTTP または HTTPS の URL を段落に単独で貼ると、タイトル・ドメイン・OGP画像のリンクカードになります。YouTube の動画URLは本文幅のプレーヤーになります。
+
+## リンクの開き方
+
+記事を読みながら参考資料を参照できるよう、外部のWebページだけを別タブで開きます。記事本文、目次、リンクカード、ロゴ、記事一覧、スライドショー、ヘッダー、フッター、ボタンはすべて[共通のLinkコンポーネント](../components/ui/Link.tsx)を使います。
+
+新しいリンクも `@/components/ui/Link` を使い、リンク先を文字列で渡します。各画面で `next/link` を直接読み込んだり、`target` や `rel` を指定したりする必要はありません。
+
+```tsx
+import Link from "@/components/ui/Link";
+
+<Link href="/articles">記事一覧</Link>
+<Link href="https://github.com/">GitHub</Link>
+```
+
+`Link` が[リンク先の判定](../lib/link-target.ts)を行い、`/` から始まるサイト内のパスはNext.jsで遷移します。ページ内の目次や絶対URL、メール、電話などは通常のアンカーで開きます。`Button` も内部で `Link` を使います。
+
+| リンク先 | 例 | 開き方 |
+| --- | --- | --- |
+| サイト内、ページ内 | `/articles`、`../about`、`#section`、`https://kaijo-physics.club/articles` | 同じタブ |
+| 外部のWebページ | GitHub、SNS、参考資料 | 新しいタブ（`target="_blank"`、`rel="noopener noreferrer"`） |
+| メール・電話 | `mailto:`、`tel:` | タブを指定せず、ブラウザやOSに任せる |
+
+相対URLは[公開サイトのURL](../lib/metadata.ts)を基準に解決します。HTTP・HTTPSのリンクは、プロトコル、ホスト名、ポートが公開サイトと一致すれば内部として扱います。原稿のHTMLに書いた `target` は反映しません。YouTubeプレーヤーなど、埋め込み先の中での操作は対象外です。
 
 ## 画像の配信
 
