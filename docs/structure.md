@@ -1,6 +1,6 @@
 # サイトの仕組み
 
-[README](../README.md) · [記事の書き方](articles.md) · [引き継ぎガイド](handover.md)
+[README](../README.md) · [記事の書き方](CONTRIBUTING.md) · [引き継ぎガイド](handover.md)
 
 このサイトでは、記事の原稿と写真を Git で管理します。記事ごとに [content/articles/](../content/articles/) の下にフォルダを作り、その名前を記事IDとして使います。記事用のデータベースはありません。
 
@@ -16,7 +16,7 @@ content/articles/hoge-article/
 
 | やりたいこと | 編集する場所 |
 | --- | --- |
-| 記事を追加する | [記事の書き方と公開までの流れ](articles.md) |
+| 記事を追加する | [記事の書き方と公開までの流れ](CONTRIBUTING.md) |
 | 活動時間や入部・見学の FAQ を更新する | [物理部について](../content/articles/about/index.md) |
 | トップの紹介文や新着記事の件数を変える | [app/page.tsx](../app/page.tsx) |
 | トップの写真を変更する | 公開記事の `thumbnail` を編集 |
@@ -72,10 +72,12 @@ content/articles/hoge-article/
 
 ### Markdown と埋め込み
 
+GitHubとの互換性や、動画の埋め込みなどの追加機能については[Markdownの設計方針](markdown.md)を参照してください。
+
 - 本文画像も記事フォルダ基準の相対パスを使えます。外部 URL や `/` で始まるパスも指定できます。
 - 本文画像の `[]` 内は代替テキストです。画像パスの後に引用符で囲んだ説明を書くと、画像の下に表示されます。
 - PNG・JPEG・WebP・GIF・AVIFを配信します。Markdown、HTML、SVG、動画、PDFなどはコピー対象外です。
-- 本文には `<details>`・`<summary>`・`<kbd>` などの許可されたHTMLを書けます。表示時にスクリプト、インラインスタイル、イベント属性、危険なURLを除外します。
+- 本文には `<details>`・`<summary>`・`<kbd>` などの[許可されたHTML](markdown.md#htmlを選ぶ基準)を書けます。表示時にスクリプト、インラインスタイル、イベント属性、危険なURLを除外します。
 - `<iframe>` は共有メニューなどの埋め込みコードを本文に貼り付けて使います。`width`・`height`・`allow`・`allowfullscreen`・`referrerpolicy` などは、記述した値で表示します。埋め込み先のサイトが iframe 表示を許可している必要があります。
 - HTTP または HTTPS の URL を段落に単独で貼ると、タイトル・ドメイン・OGP画像のリンクカードになります。YouTube の動画URLは本文幅のプレーヤーになります。
 

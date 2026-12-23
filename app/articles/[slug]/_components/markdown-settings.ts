@@ -3,102 +3,11 @@ import { defaultUrlTransform, type Options } from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import rehypeKatex from "rehype-katex";
 import rehypeRaw from "rehype-raw";
-import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
+import rehypeSanitize from "rehype-sanitize";
 
+import { articleHtmlSchema } from "@/lib/articles/article-html";
 import { remarkPlugins } from "@/lib/articles/markdown";
 import { getArticleImageUrl } from "@/lib/articles/urls";
-
-const blockedArticleHtmlTags = ["script", "style", "form", "title"];
-
-const articleHtmlSchema = {
-  ...defaultSchema,
-  protocols: {
-    ...defaultSchema.protocols,
-    href: [...(defaultSchema.protocols?.href ?? []), "tel"],
-  },
-  attributes: {
-    ...defaultSchema.attributes,
-    code: [["className", /^language-./, "math-inline", "math-display"]],
-    iframe: [
-      "src",
-      "allow",
-      "allowFullScreen",
-      "frameBorder",
-      "loading",
-      "referrerPolicy",
-      "sandbox",
-    ],
-    span: [
-      ["className", "demo-css-animation"],
-      ["ariaHidden", "true", true],
-    ],
-  },
-  // 既定のタグに HTML Living Standard の要素を追加する。
-  tagNames: [
-    ...(defaultSchema.tagNames ?? []),
-    "abbr",
-    "address",
-    "area",
-    "article",
-    "aside",
-    "audio",
-    "base",
-    "bdi",
-    "bdo",
-    "body",
-    "button",
-    "canvas",
-    "caption",
-    "cite",
-    "col",
-    "colgroup",
-    "data",
-    "datalist",
-    "dfn",
-    "dialog",
-    "embed",
-    "fieldset",
-    "figcaption",
-    "figure",
-    "footer",
-    "head",
-    "header",
-    "hgroup",
-    "html",
-    "iframe",
-    "label",
-    "legend",
-    "link",
-    "main",
-    "map",
-    "mark",
-    "menu",
-    "meta",
-    "meter",
-    "nav",
-    "noscript",
-    "object",
-    "optgroup",
-    "option",
-    "output",
-    "picture",
-    "progress",
-    "search",
-    "select",
-    "selectedcontent",
-    "slot",
-    "small",
-    "source",
-    "template",
-    "textarea",
-    "time",
-    "track",
-    "u",
-    "video",
-    "wbr",
-  ].filter((name) => !blockedArticleHtmlTags.includes(name)),
-  strip: [...(defaultSchema.strip ?? []), "style", "title"],
-};
 
 // 埋め込みHTMLを解析・サニタイズしてから、コード・数式・見出しを加工する。
 const rehypePlugins: Options["rehypePlugins"] = [
