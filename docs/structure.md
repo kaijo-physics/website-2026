@@ -1,6 +1,6 @@
 # サイトの仕組み
 
-[README](../README.md) · [記事の書き方](articles.md) · [引き継ぎガイド](handover.md)
+[README](../README.md) · [記事の書き方](CONTRIBUTING.md) · [引き継ぎガイド](handover.md)
 
 このサイトでは、記事の原稿と写真を Git で管理します。記事ごとに [content/articles/](../content/articles/) の下にフォルダを作り、その名前を記事IDとして使います。記事用のデータベースはありません。
 
@@ -16,7 +16,7 @@ content/articles/hoge-article/
 
 | やりたいこと | 編集する場所 |
 | --- | --- |
-| 記事を追加する | [記事の書き方と公開までの流れ](articles.md) |
+| 記事を追加する | [記事の書き方と公開までの流れ](CONTRIBUTING.md) |
 | 活動時間や入部・見学の FAQ を更新する | [物理部について](../content/articles/about/index.md) |
 | トップの紹介文や新着記事の件数を変える | [app/page.tsx](../app/page.tsx) |
 | トップの写真を変更する | 公開記事の `thumbnail` を編集 |
@@ -58,49 +58,19 @@ content/articles/hoge-article/
 
 ## 記事の読み込みと表示
 
-[記事の読み込み処理](../lib/articles/article-files.ts) は、記事フォルダごとに [原稿の設定と本文](../lib/articles/read-article.ts) を読み取ります。開発時は下書きも確認できます。本番では下書きを一覧から除外し、記事の URL に直接アクセスしても 404 を返します。
+[記事の読み込み処理](../lib/articles/article-files.ts) は、記事フォルダごとに [原稿の設定と本文](../lib/articles/read-article.ts) を読み取ります。公開条件は[下書きの公開範囲](policy.md#下書きの公開範囲)を参照してください。
 
-| ページ | 表示の仕組み |
+| ページ | 実装 |
 | --- | --- |
-| [トップページ](../app/page.tsx) | 新着6件を表示します。スライドショーには公開記事のサムネイルを重複なく使い、ページを開くたびに順番を決めて、通常は5秒ごとに切り替えます。 |
-| [記事一覧](../app/articles/page.tsx) | 1ページに[30件](../lib/articles/pagination.ts)ずつ表示します。URL は `/articles` のまま、同じタブでは `sessionStorage` に保存したページ番号を復元します。 |
-| [記事詳細](../app/articles/%5Bslug%5D/page.tsx) | アクセス時に `getArticle(slug)` で本文を取得し、Markdown を HTML に変換します。数式、コードの色分け、目次、画像のキャプションに対応しています。 |
+| [トップページ](../app/page.tsx) | 記事情報から画像と記事IDを取り出して[スライドショー](../app/HeroSlideshow.tsx)に渡します。 |
+| [記事一覧](../app/articles/page.tsx) | [ページ送りの処理](../lib/articles/pagination.ts)で表示範囲を計算し、ブラウザの `sessionStorage` にページ番号を保存します。 |
+| [記事詳細](../app/articles/%5Bslug%5D/page.tsx) | アクセス時に `getArticle(slug)` で本文を取得し、Markdown を HTML に変換します。 |
 
 トップページと記事一覧は本番ビルド時に生成します。どちらも `listArticles()` で本文を除いた記事情報を取得し、[共通の一覧コンポーネント](../components/articles/ArticleList.tsx) で表示します。
 
-目次の現在位置の更新とコードのコピーは、ブラウザ側で動作します。URL を単独で貼ったときのリンクカードは、[link-preview.ts](../lib/articles/link-preview.ts) がサーバー側でページを取得し、[preview-html.ts](../lib/articles/preview-html.ts) がタイトルと画像を読み取ります。取得できない場合は URL とドメインを表示します。
+目次の現在位置の更新とコードのコピーは、ブラウザ側で動作します。URL を単独で貼ったときのリンクカードは、[link-preview.ts](../lib/articles/link-preview.ts) がサーバー側でページを取得し、[preview-html.ts](../lib/articles/preview-html.ts) がタイトルと画像を読み取ります。
 
-### Markdown と埋め込み
-
-- 本文画像も記事フォルダ基準の相対パスを使えます。外部 URL や `/` で始まるパスも指定できます。
-- 本文画像の `[]` 内は代替テキストです。画像パスの後に引用符で囲んだ説明を書くと、画像の下に表示されます。
-- PNG・JPEG・WebP・GIF・AVIFを配信します。Markdown、HTML、SVG、動画、PDFなどはコピー対象外です。
-- 本文には `<details>`・`<summary>`・`<kbd>` などの許可されたHTMLを書けます。表示時にスクリプト、インラインスタイル、イベント属性、危険なURLを除外します。
-- `<iframe>` は共有メニューなどの埋め込みコードを本文に貼り付けて使います。`width`・`height`・`allow`・`allowfullscreen`・`referrerpolicy` などは、記述した値で表示します。埋め込み先のサイトが iframe 表示を許可している必要があります。
-- HTTP または HTTPS の URL を段落に単独で貼ると、タイトル・ドメイン・OGP画像のリンクカードになります。YouTube の動画URLは本文幅のプレーヤーになります。
-
-## リンクの開き方
-
-記事を読みながら参考資料を参照できるよう、外部のWebページだけを別タブで開きます。記事本文、目次、リンクカード、ロゴ、記事一覧、スライドショー、ヘッダー、フッター、ボタンはすべて[共通のLinkコンポーネント](../components/ui/Link.tsx)を使います。
-
-新しいリンクも `@/components/ui/Link` を使い、リンク先を文字列で渡します。各画面で `next/link` を直接読み込んだり、`target` や `rel` を指定したりする必要はありません。
-
-```tsx
-import Link from "@/components/ui/Link";
-
-<Link href="/articles">記事一覧</Link>
-<Link href="https://github.com/">GitHub</Link>
-```
-
-`Link` が[リンク先の判定](../lib/link-target.ts)を行い、`/` から始まるサイト内のパスはNext.jsで遷移します。ページ内の目次や絶対URL、メール、電話などは通常のアンカーで開きます。`Button` も内部で `Link` を使います。
-
-| リンク先 | 例 | 開き方 |
-| --- | --- | --- |
-| サイト内、ページ内 | `/articles`、`../about`、`#section`、`https://kaijo-physics.club/articles` | 同じタブ |
-| 外部のWebページ | GitHub、SNS、参考資料 | 新しいタブ（`target="_blank"`、`rel="noopener noreferrer"`） |
-| メール・電話 | `mailto:`、`tel:` | タブを指定せず、ブラウザやOSに任せる |
-
-相対URLは[公開サイトのURL](../lib/metadata.ts)を基準に解決します。HTTP・HTTPSのリンクは、プロトコル、ホスト名、ポートが公開サイトと一致すれば内部として扱います。原稿のHTMLに書いた `target` は反映しません。YouTubeプレーヤーなど、埋め込み先の中での操作は対象外です。
+表示内容は[トップページ](policy.md#トップページ)と[記事一覧](policy.md#記事一覧)、本文の変換規則は[Markdownの設計方針](markdown.md)、リンクの実装は[共通のLinkの使い方](policy.md#リンクを追加するとき)を参照してください。
 
 ## 画像の配信
 
@@ -120,24 +90,17 @@ import Link from "@/components/ui/Link";
 2. [コピー処理](../scripts/copy-article-images.ts)で静止画の縦横サイズを取得し、ファイルの内容から識別子を計算します。結果は `.article-image-manifest.json` に保存します。
 3. 記事を表示するときに[画像情報を読み取り](../lib/articles/image-manifest.ts)、原画像の URL に `?v=識別子` を付けて `next/image` に渡します。ブラウザは表示幅や画面の解像度に応じた画像を取得します。
 
-本文の静止画は、同じ名前で差し替えても内容が変わると識別子が変わり、以前のキャッシュと区別できます。GIF、複数フレームの画像、外部画像、サイズを取得できなかった画像はそのまま表示します。トップのスライドショーや記事一覧のサムネイルにはこの識別子が付かないため、差し替えを確実に反映したい場合はファイル名と `thumbnail` を更新してください。
+本文の静止画は、同じ名前で差し替えても内容が変わると識別子が変わり、以前のキャッシュと区別できます。GIF、複数フレームの画像、外部画像、サイズを取得できなかった画像はそのまま表示します。サムネイルには識別子を付けません。対応形式と差し替え方法は[記事の画像](policy.md#記事の画像)を参照してください。
 
-## 検索結果とリンクのプレビュー
+## メタデータの設定
 
-検索用の説明文は全ページで [lib/metadata.ts](../lib/metadata.ts) の `SITE_DESCRIPTION` を使います。OGP画像には全公開ページで [public/ogp.png](../public/ogp.png)（1200×630px）を使います。記事のサムネイルとは独立しています。開発中は [OGP 画像のプレビュー](http://localhost:3000/ogp) を開いて撮影できます。
+[検索結果とSNS共有](policy.md#検索結果とsns共有)の説明文は [lib/metadata.ts](../lib/metadata.ts) の `SITE_DESCRIPTION`、OGP画像は [public/ogp.png](../public/ogp.png) で管理します。開発中は [OGP画像のプレビュー](http://localhost:3000/ogp) を開いて撮影できます。
 
 サイトの公開 URL は [lib/metadata.ts](../lib/metadata.ts) の `SITE_URL` に `https://kaijo-physics.club` として定義しています。Next.js の `metadataBase` にこの値を設定し、ページの正規 URL を絶対 URL に変換します。
 
-## 手元で起動する
+## 開発コマンド
 
-Node.js と npm を用意し、リポジトリのルートで次のコマンドを実行します。自作の TypeScript スクリプトを直接実行するため、Node.js 24 を推奨します。
-
-```bash
-npm ci
-npm run dev
-```
-
-[トップページ](http://localhost:3000) を開きます。別のポートで起動した場合はターミナルに表示された URL を使ってください。終了は `Ctrl + C` です。
+初回のセットアップは[README](../README.md#手元で起動する)を参照してください。
 
 | コマンド | 動作 |
 | --- | --- |
