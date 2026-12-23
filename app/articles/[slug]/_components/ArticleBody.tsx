@@ -1,3 +1,4 @@
+import Link from "@/components/ui/Link";
 import type { Element } from "hast";
 import Image from "next/image";
 import { getBodyImage } from "@/lib/articles/image-manifest";
@@ -75,11 +76,9 @@ const markdownComponents: Components = {
   },
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- Markdown の解析用 node は a 要素に渡さない。
   a: ({ node, href, ...props }) => (
-    <a
+    <Link
       {...props}
       href={href}
-      target={href?.startsWith("#") ? undefined : "_blank"}
-      rel="noopener noreferrer"
       className="link-underline font-normal text-blue-500 visited:text-blue-400"
     />
   ),

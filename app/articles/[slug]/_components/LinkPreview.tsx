@@ -1,3 +1,4 @@
+import Link from "@/components/ui/Link";
 import Image from "next/image";
 import { Suspense } from "react";
 
@@ -57,10 +58,8 @@ function LinkCard({
   image?: string;
 }) {
   return (
-    <a
+    <Link
       href={url.href}
-      target="_blank"
-      rel="noopener noreferrer"
       className="not-prose border-line bg-surface hover:bg-surface-muted focus-visible:bg-surface-muted active:bg-surface-muted my-6 flex h-28 w-full overflow-hidden rounded-md border transition-colors"
     >
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-4 py-2">
@@ -82,7 +81,7 @@ function LinkCard({
           className="border-line h-full w-auto shrink-0 border-l object-cover"
         />
       )}
-    </a>
+    </Link>
   );
 }
 

@@ -79,6 +79,29 @@ content/articles/hoge-article/
 - `<iframe>` は共有メニューなどの埋め込みコードを本文に貼り付けて使います。`width`・`height`・`allow`・`allowfullscreen`・`referrerpolicy` などは、記述した値で表示します。埋め込み先のサイトが iframe 表示を許可している必要があります。
 - HTTP または HTTPS の URL を段落に単独で貼ると、タイトル・ドメイン・OGP画像のリンクカードになります。YouTube の動画URLは本文幅のプレーヤーになります。
 
+## リンクの開き方
+
+記事を読みながら参考資料を参照できるよう、外部のWebページだけを別タブで開きます。記事本文、目次、リンクカード、ロゴ、記事一覧、スライドショー、ヘッダー、フッター、ボタンはすべて[共通のLinkコンポーネント](../components/ui/Link.tsx)を使います。
+
+新しいリンクも `@/components/ui/Link` を使い、リンク先を文字列で渡します。各画面で `next/link` を直接読み込んだり、`target` や `rel` を指定したりする必要はありません。
+
+```tsx
+import Link from "@/components/ui/Link";
+
+<Link href="/articles">記事一覧</Link>
+<Link href="https://github.com/">GitHub</Link>
+```
+
+`Link` が[リンク先の判定](../lib/link-target.ts)を行い、`/` から始まるサイト内のパスはNext.jsで遷移します。ページ内の目次や絶対URL、メール、電話などは通常のアンカーで開きます。`Button` も内部で `Link` を使います。
+
+| リンク先 | 例 | 開き方 |
+| --- | --- | --- |
+| サイト内、ページ内 | `/articles`、`../about`、`#section`、`https://kaijo-physics.club/articles` | 同じタブ |
+| 外部のWebページ | GitHub、SNS、参考資料 | 新しいタブ（`target="_blank"`、`rel="noopener noreferrer"`） |
+| メール・電話 | `mailto:`、`tel:` | タブを指定せず、ブラウザやOSに任せる |
+
+相対URLは[公開サイトのURL](../lib/metadata.ts)を基準に解決します。HTTP・HTTPSのリンクは、プロトコル、ホスト名、ポートが公開サイトと一致すれば内部として扱います。原稿のHTMLに書いた `target` は反映しません。YouTubeプレーヤーなど、埋め込み先の中での操作は対象外です。
+
 ## 画像の配信
 
 [urls.ts](../lib/articles/urls.ts) の `getArticleImageUrl(slug, imagePath)` が、サムネイル（`thumbnailUrl`）と本文画像の相対パスを配信用 URL に変換します。たとえば記事IDが `hoge-article` の場合、`./images/setup.webp` は次のように配信されます。

@@ -1,7 +1,7 @@
 "use client";
 
+import Link from "@/components/ui/Link";
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { getArticleUrl } from "@/lib/articles/urls";

@@ -1,5 +1,6 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import type { ComponentProps } from "react";
+
 
 const sharedClasses =
   "inline-flex items-center justify-center rounded-full border transition-colors active:duration-75 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2";
@@ -14,6 +15,7 @@ const buttonColors = {
 const textButtonClassName = `${sharedClasses} focus-visible:outline-heading gap-2 px-6 py-3 text-sm font-medium`;
 
 type ButtonProps = ComponentProps<typeof Link> & {
+  href: string;
   variant?: "text" | "wide" | "icon";
   priority?: keyof typeof buttonColors;
 };
@@ -26,7 +28,10 @@ export default function Button({
 }: ButtonProps) {
   if (variant === "icon") {
     return (
-      <Link {...props} className={`${iconButtonClassName} ${className}`} />
+      <Link
+        {...props}
+        className={`${iconButtonClassName} ${className}`}
+      />
     );
   }
 
