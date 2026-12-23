@@ -1,6 +1,7 @@
 import Link from "@/components/ui/Link";
 import type { Element } from "hast";
 import Image from "next/image";
+import { articleImageStyle } from "@/lib/articles/image-size";
 import { getBodyImage } from "@/lib/articles/image-manifest";
 import ReactMarkdown, { type Components } from "react-markdown";
 
@@ -49,19 +50,21 @@ const markdownComponents: Components = {
       <p data-starts-with-image={startsWithImage || undefined}>{children}</p>
     );
   },
-  img: async ({ src, alt, title }) => {
+  img: async ({ src, alt, title, width, height }) => {
     const info = typeof src === "string" ? await getBodyImage(src) : undefined;
-    const className = title?.trim() ? "mb-0!" : undefined;
+    const style = articleImageStyle(width, height, info?.width);
+    const className = title?.trim() ? "mx-auto mb-0!" : undefined;
     const image = info ? (
       <Image
         {...info}
+        style={style}
         alt={alt ?? ""}
         className={className}
         sizes="(max-width: 768px) 100vw, 720px"
       />
     ) : (
       // eslint-disable-next-line @next/next/no-img-element -- 開発時・外部画像・アニメーションは原画像を使う。
-      <img src={src} alt={alt} className={className} />
+      <img src={src} alt={alt} className={className} style={style} />
     );
 
     if (!title?.trim()) return image;

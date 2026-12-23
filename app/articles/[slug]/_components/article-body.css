@@ -72,8 +72,8 @@
 }
 
 .article-body img:not(:where(.not-prose *)) {
-  width: 100%;
   height: auto;
+  object-fit: contain;
   border-radius: var(--radius-md);
 }
 
