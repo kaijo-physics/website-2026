@@ -95,6 +95,79 @@ https://example.com
 
 ![存在しない画像](./not-found.png)
 
+## 9-2. 画像のサイズと配置
+
+すべて同じ画像（960 × 640px）です。画面幅を変えて、画像が本文からはみ出さず、縦横比が3対2のままか確認します。
+
+### 固定幅と割合
+
+**幅300px**　本文幅が300px以上なら300 × 200pxで表示されます。
+
+<img src="./test.jpg" width="300" alt="幅300pxの画像">
+
+**幅50%**　本文の幅に合わせて大きさが変わります。
+
+<img src="./test.jpg" width="50%" alt="本文幅の半分の画像">
+
+### 高さの上限とキャプション
+
+**高さ120pxまで**　十分な幅があれば180 × 120pxで表示されます。
+
+<img src="./test.jpg" height="120" alt="高さを120pxに制限した画像">
+
+**幅と高さを指定**　画像とキャプションの中心が揃うか確認します。
+
+<img src="./test.jpg" width="240" height="160" alt="幅と高さを指定した画像" title="幅240px・高さ160px">
+
+### 本文幅を超える指定と無効な値
+
+<details>
+<summary>幅1600pxと無効な幅を比較する</summary>
+
+上の画像は本文幅まで縮小されます。下の画像は無効な指定が無視され、サイズ未指定時と同じ表示になります。
+
+<img src="./test.jpg" width="1600" alt="幅1600pxを指定した画像">
+
+<img src="./test.jpg" width="invalid" alt="幅に無効な値を指定した画像">
+
+</details>
+
+### 同じ段落に画像を2枚
+
+幅を45%ずつ指定しています。現在のサイトでは画像がブロック表示のため、縦に並びます。
+
+<p align="center">
+  <img src="./test.jpg" width="45%" alt="同じ段落の1枚目">
+  <img src="./test.jpg" width="45%" alt="同じ段落の2枚目">
+</p>
+
+### 表で画像を横に並べる
+
+左右で異なる大きさの画像を比較します。画面が狭いときは、表の外までページが横に広がらないか確認します。
+
+<table>
+  <thead>
+    <tr><th colspan="2">同じ画像を異なる幅で比較</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td valign="top"><img src="./test.jpg" width="180" alt="左の比較画像"></td>
+      <td valign="bottom"><img src="./test.jpg" width="240" alt="右の比較画像"></td>
+    </tr>
+    <tr><td>幅180px・上揃え指定</td><td>幅240px・下揃え指定</td></tr>
+  </tbody>
+</table>
+
+### 引用内の画像と画像リンク
+
+> 引用の内側の幅を基準に、画像が半分の幅で表示されます。
+>
+> <img src="./test.jpg" width="50%" alt="引用内で幅50%の画像">
+
+次の画像をクリックすると、同じページの「文字揃えの比較」に移動します。
+
+<a href="#layout-alignment"><img src="./test.jpg" width="150" alt="文字揃えの比較へ移動"></a>
+
 ## 10. コードブロック
 
 ### JavaScript
@@ -537,6 +610,16 @@ https://www.youtube.com/watch?v=JuJQAXy_El4
 <summary>開いて青いバーのアニメーションを確認</summary>
 <span class="demo-css-animation" aria-hidden="true"></span>
 </details>
+
+### 文字揃えの比較
+
+<div id="layout-alignment" align="left">左揃え（div）</div>
+<div align="center">中央揃え（div）</div>
+<div align="right">右揃え（div）</div>
+
+次の段落にも中央揃えを指定しています。現在のサイトでは `p` の `align` が引き継がれないため、上の中央揃えと比較できます。
+
+<p align="center">中央揃え指定（p）</p>
 
 ### HTMLの許可リスト
 
