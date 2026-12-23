@@ -1,7 +1,7 @@
 ---
 title: "ドローン班活動日誌　第一回"
 date: "2026-12-18"
-draft: true
+draft: false
 thumbnail: "images/モーター.webp"
 ---
 
