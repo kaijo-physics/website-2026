@@ -5,6 +5,7 @@
 ## ドキュメント
 
 - [記事の書き方](docs/CONTRIBUTING.md) — 下書きの作成からプルリクエスト、公開まで
+- [Markdownの設計方針](docs/markdown.md) — GitHubとの互換性と部活サイトの追加機能
 - [サイトの仕組み](docs/structure.md) — フォルダ構成、記事と画像の表示、ビルド設定
 - [引き継ぎガイド](docs/handover.md) — 現行サイトを使い続ける場合と、一から作り直す場合
 

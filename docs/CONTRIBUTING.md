@@ -144,6 +144,8 @@ thumbnail: "./images/thumbnail.webp"
 
 > `public/article-assets/` はビルド時に作り直されます。誤ってここに保存した画像は、次のビルド前に記事フォルダへ移してください。
 
+YouTubeの動画はURLだけを独立した段落に書くと、サイト上で再生できます。外部デモの埋め込みやGitHubでの見え方については[Markdownの設計方針と追加機能](markdown.md)を参照してください。
+
 ## 手元で表示を確認する
 
 ```bash
