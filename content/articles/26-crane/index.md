@@ -1,7 +1,7 @@
 ---
 title: "CoreXY機構を用いたクレーンゲームの制作"
 date: "2026-12-23"
-draft: true
+draft: false
 thumbnail:
 ---
 
