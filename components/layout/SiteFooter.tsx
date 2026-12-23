@@ -1,5 +1,5 @@
-import Link from "next/link";
 
+import Link from "@/components/ui/Link";
 import PageContainer from "@/components/ui/PageContainer";
 
 import { SITE_LINKS } from "./links";

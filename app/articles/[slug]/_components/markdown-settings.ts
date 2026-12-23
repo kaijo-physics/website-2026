@@ -12,6 +12,10 @@ const blockedArticleHtmlTags = ["script", "style", "form", "title"];
 
 const articleHtmlSchema = {
   ...defaultSchema,
+  protocols: {
+    ...defaultSchema.protocols,
+    href: [...(defaultSchema.protocols?.href ?? []), "tel"],
+  },
   attributes: {
     ...defaultSchema.attributes,
     code: [["className", /^language-./, "math-inline", "math-display"]],
@@ -112,6 +116,10 @@ export function getMarkdownSettings(slug: string): Options {
     urlTransform(url, key, node) {
       if (node.tagName === "img" && key === "src") {
         return getArticleImageUrl(slug, url) ?? defaultUrlTransform(url);
+      }
+      // react-markdown の既定設定では電話リンクも除去される。
+      if (node.tagName === "a" && key === "href" && /^tel:/i.test(url)) {
+        return url;
       }
       return defaultUrlTransform(url);
     },

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "@/components/ui/Link";
 import { useEffect, useRef, useState } from "react";
 
 const WIDE_SCREEN_QUERY = "(min-width: 1280px)";
@@ -138,13 +139,13 @@ export default function TableOfContents({
                 paddingInlineStart: `${Math.min(level - topHeadingLevel, 3) * 0.75}rem`,
               }}
             >
-              <a
+              <Link
                 href={`#${id}`}
                 aria-current={currentHeadingId === id ? "location" : undefined}
                 className="link-underline text-muted hover:text-heading aria-[current=location]:bg-surface-tinted aria-[current=location]:text-heading aria-[current=location]:font-medium aria-[current=location]:rounded-md block px-2 py-1.5 text-sm leading-snug wrap-anywhere focus-visible:outline-2 focus-visible:-outline-offset-2"
               >
                 {label}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

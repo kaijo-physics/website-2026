@@ -1,5 +1,5 @@
+import Link from "@/components/ui/Link";
 import Image from "next/image";
-import Link from "next/link";
 
 import icon from "@/public/物理部ロゴ.svg";
 
