@@ -32,7 +32,7 @@ function report(message: string, warning = false) {
 // 壊れたエスケープがあっても、同じ記事の残りのリンクは検証する。
 function decodePath(value: string) {
   try {
-    return decodeURIComponent(value);
+    return decodeURIComponent(value).normalize("NFC");
   } catch {
     return undefined;
   }
@@ -88,12 +88,13 @@ function checkArticle(article: ArticleToCheck) {
 
 // 原稿から公開予定のURLを集める。前回ビルドの出力は参照しない。
 for (const file of await listFiles("public", ARTICLE_ASSETS))
-  publicFiles.add("/" + file);
+  publicFiles.add(("/" + file).normalize("NFC"));
 for (const slug of await getArticleSlugs()) {
   try {
     const article = await readArticle(slug);
     if (!article) continue;
-    const images = await getArticleImages(slug);
+    const rawImages = await getArticleImages(slug);
+    const images = new Set(Array.from(rawImages, (img) => img.normalize("NFC")));
     articles.set(ARTICLE_LIST_URL + "/" + slug, { ...article, images });
     if (!article.draft) {
       for (const image of images) {
