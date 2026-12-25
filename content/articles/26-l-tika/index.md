@@ -1,7 +1,7 @@
 ---
 title: "Lチカをマイコンなしで作ろう"
 date: "2026-12-25"
-draft: true
+draft: false
 thumbnail:
 ---
 
