@@ -1,7 +1,7 @@
 ---
 title: "オシロスコープに時計を映す"
 date: "2026-12-25"
-draft: true
+draft: false
 thumbnail: "./images/clock.png"
 ---
 
