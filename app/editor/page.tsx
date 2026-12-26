@@ -1,5 +1,10 @@
 import { getEditorSession } from "@/lib/editor/auth";
-import EditorApp from "./EditorApp";
+import type { Metadata } from "next";
+import EditorApp from "@/app/editor/EditorApp";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default async function EditorPage({
   searchParams,

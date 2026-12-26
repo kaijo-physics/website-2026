@@ -42,15 +42,42 @@ export async function POST(request: NextRequest) {
     images?: Array<{ path: string; base64: string }>;
   };
 
-  const slug = body.slug?.trim();
-  if (!slug || !isSafePathPart(slug)) {
-    return NextResponse.json({ error: "invalid_slug" }, { status: 400 });
-  }
-  if (!body.title?.trim()) {
-    return NextResponse.json({ error: "title_required" }, { status: 400 });
+  const origin = request.headers.get("origin");
+  if (origin) {
+    const allowedOrigin = process.env.EDITOR_PUBLIC_URL ?? request.nextUrl.origin;
+    if (origin !== allowedOrigin) {
+      return NextResponse.json({ error: "invalid_origin" }, { status: 403 });
+    }
   }
 
-  const fileName = body.fileName?.endsWith(".md") ? body.fileName : "index.md";
+  const slug = body.slug?.trim();
+  if (!slug || !isSafePathPart(slug) || !/^[a-z0-9][a-z0-9_-]*$/.test(slug)) {
+    return NextResponse.json({ error: "invalid_slug" }, { status: 400 });
+  }
+  if (!body.title?.trim() || body.title.length > 200) {
+    return NextResponse.json({ error: "invalid_title" }, { status: 400 });
+  }
+  if ((body.description?.length ?? 0) > 500) {
+    return NextResponse.json({ error: "invalid_description" }, { status: 400 });
+  }
+  if (body.date && !/^\d{4}-\d{2}-\d{2}$/.test(body.date)) {
+    return NextResponse.json({ error: "invalid_date" }, { status: 400 });
+  }
+  if ((body.content?.length ?? 0) > 500_000) {
+    return NextResponse.json({ error: "content_too_long" }, { status: 413 });
+  }
+  if ((body.images?.length ?? 0) > 20) {
+    return NextResponse.json({ error: "too_many_images" }, { status: 413 });
+  }
+
+  const fileName = body.fileName;
+  if (!fileName || !/^[^/\\]+\.md$/.test(fileName) || fileName.includes("\0")) {
+    return NextResponse.json({ error: "invalid_file_name" }, { status: 400 });
+  }
+  if ((body.thumbnail?.length ?? 0) > 500 || /[\r\n\0]/.test(body.thumbnail ?? "")) {
+    return NextResponse.json({ error: "invalid_thumbnail" }, { status: 400 });
+  }
+
   const dateLine = body.date ? `date: ${yamlString(body.date)}\n` : "";
   const descriptionLine = body.description
     ? `description: ${yamlString(body.description)}\n`
@@ -96,27 +123,30 @@ export async function POST(request: NextRequest) {
     for (const image of body.images ?? []) {
       if (!image.path || !image.base64) continue;
       const normalized = image.path.replace(/^\.\//, "").replace(/^\/+/, "");
-      if (!normalized.startsWith("images/") && normalized !== "thumbnail.webp") continue;
+      if (!/^images\/[^/\\]+$/.test(normalized)) {
+        return NextResponse.json({ error: "invalid_image_path" }, { status: 400 });
+      }
+      if (!/\.(png|jpe?g|webp|gif|avif)$/i.test(normalized)) {
+        return NextResponse.json({ error: "invalid_image_type" }, { status: 400 });
+      }
+      if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(image.base64)) {
+        return NextResponse.json({ error: "invalid_image_data" }, { status: 400 });
+      }
+      const path = `images/${slug}/${normalized}`;
       await putFile(
-        `content/articles/${slug}/${normalized}`,
-        image.base64,
-        `記事「${body.title.trim()}」に画像を追加`,
+        path,
+        image.base64.replace(/^[A-Za-z0-9+\/=]+$/, ""),
+        `画像「${normalized}」をエディターでアップロード`,
       );
     }
 
-    const pr = (await githubFetch(accessToken, `/repos/${REPOSITORY}/pulls`, {
-      method: "POST",
-      body: JSON.stringify({
-        title: `記事「${body.title.trim()}」を編集`,
-        head: branchName,
-        base: "main",
-        draft: true,
-        body: "記事編集GUIから作成した変更です。表示と画像を確認してください。",
-      }),
-    })) as { html_url?: string; number?: number };
+    await githubFetch(accessToken, `/repos/${REPOSITORY}/git/refs/heads/main`, {
+      method: "PATCH",
+      body: JSON.stringify({ sha: mainRef.object.sha, force: true }),
+    });
 
-    return NextResponse.json({ ok: true, branch: branchName, prUrl: pr.html_url, prNumber: pr.number });
-  } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "保存に失敗しました" }, { status: 500 });
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "保存に失敗しました。GitHubへの権限または設定を確認してください。" }, { status: 500 });
   }
 }

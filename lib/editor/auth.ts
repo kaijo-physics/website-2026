@@ -21,7 +21,7 @@ export async function createEditorSession(session: EditorSession) {
   const token = await new EncryptJWT(session)
     .setProtectedHeader({ alg: "dir", enc: "A256GCM" })
     .setIssuedAt()
-    .setExpirationTime("7d")
+    .setExpirationTime("1h")
     .encrypt(getSecret());
 
   const cookieStore = await cookies();
@@ -30,7 +30,7 @@ export async function createEditorSession(session: EditorSession) {
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: 60 * 60,
   });
 }
 
