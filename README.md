@@ -22,3 +22,11 @@ npm run dev
 ```
 
 ブラウザで [localhost:3000](http://localhost:3000) を開きます。
+
+## 記事編集GUI
+
+ブラウザで [localhost:3000/editor](http://localhost:3000/editor) を開きます。
+
+GitHub OAuthを使う場合は、`.env.example` を `.env.local` としてコピーし、GitHub OAuth AppのクライアントID・シークレット、編集を許可するOrganization名、セッション用のランダムな秘密鍵を設定します。Organizationのメンバーだけがログインできます。
+
+保存すると、記事本文を `draft: true` の下書きとして保存し、作業ブランチとDraft PRを作成します。

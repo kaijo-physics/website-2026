@@ -15,7 +15,14 @@
     "predev": "npm run check:articles"
   },
   "dependencies": {
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-link": "^3.35.3",
+    "@tiptap/extension-placeholder": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "jose": "^6.3.1",
     "js-yaml": "^4.3.2",
+    "marked": "^18.4.4",
     "next": "^16.4.6",
     "parse5": "^8.1.1",
     "react": "19.2.8",
@@ -32,6 +39,7 @@
     "remark-rehype": "^11.1.2",
     "server-only": "^0.0.1",
     "sharp": "^0.35.5",
+    "turndown": "^7.2.5",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.1.0"
   },
@@ -42,6 +50,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/turndown": "^5.0.6",
     "eslint": "^9",
     "eslint-config-next": "^16.4.6",
     "prettier": "^3.10.1",

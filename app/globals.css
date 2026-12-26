@@ -77,3 +77,16 @@
     }
   }
 }
+
+.article-editor {
+  @apply prose prose-slate max-w-none;
+}
+
+.article-editor .tiptap:focus {
+  outline: none;
+}
+
+.article-editor img {
+  max-height: 480px;
+  border-radius: 0.75rem;
+}
