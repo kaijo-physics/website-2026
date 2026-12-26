@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import remarkMath from "remark-math";
-import rehypeRaw from "rehype-raw";
-import rehypeSanitize from "rehype-sanitize";
-import rehypeKatex from "rehype-katex";
+import ReactMarkdown, { type Components } from "react-markdown";
+import Link from "@/components/ui/Link";
+import CodeBlock from "@/app/articles/[slug]/_components/CodeBlock";
+import { getMarkdownSettings } from "@/app/articles/[slug]/_components/markdown-settings";
 import ArticleEditor from "./ArticleEditor";
+
+import "katex/dist/katex.min.css";
+import "highlight.js/styles/stackoverflow-dark.css";
+import "@/app/articles/[slug]/_components/article-body.css";
 
 type ArticleSummary = { slug: string; title: string; draft: boolean; date?: string };
 type Article = ArticleSummary & {
@@ -15,8 +17,9 @@ type Article = ArticleSummary & {
   description?: string;
   thumbnail?: string;
   fileName: string;
+  imagePaths?: string[];
 };
-type ImageUpload = { path: string; base64: string };
+type ImageUpload = { path: string; base64: string; mimeType: string };
 
 export default function EditorApp({ login }: { login: string }) {
   const [articles, setArticles] = useState<ArticleSummary[]>([]);
@@ -28,6 +31,7 @@ export default function EditorApp({ login }: { login: string }) {
   const [thumbnail, setThumbnail] = useState("");
   const [content, setContent] = useState("");
   const [images, setImages] = useState<ImageUpload[]>([]);
+  const [imagePaths, setImagePaths] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -50,6 +54,7 @@ export default function EditorApp({ login }: { login: string }) {
     setDate(article.date ?? "");
     setThumbnail(article.thumbnail ?? "");
     setContent(article.content);
+    setImagePaths(article.imagePaths ?? []);
   }
 
   function newArticle() {
@@ -61,6 +66,7 @@ export default function EditorApp({ login }: { login: string }) {
     setThumbnail("");
     setContent("");
     setImages([]);
+    setImagePaths([]);
     setMessage("");
   }
 
@@ -74,9 +80,17 @@ export default function EditorApp({ login }: { login: string }) {
         reader.onerror = () => reject(reader.error);
         reader.readAsDataURL(file);
       });
-      uploads.push({ path: `images/${file.name}`, base64 });
+      uploads.push({ path: `images/${file.name}`, base64, mimeType: file.type });
     }
-    setImages((current) => [...current, ...uploads]);
+    setImages((current) => {
+      const next = new Map(current.map((image) => [image.path, image]));
+      for (const upload of uploads) next.set(upload.path, upload);
+      return [...next.values()];
+    });
+    setImagePaths((current) => [
+      ...current,
+      ...uploads.map((image) => `./${image.path}`),
+    ]);
   }
 
   async function saveArticle() {
@@ -99,6 +113,25 @@ export default function EditorApp({ login }: { login: string }) {
     }
     setMessage(`下書きのブランチとDraft PRを作成しました`);
     if (data.prUrl) window.open(data.prUrl, "_blank", "noopener,noreferrer");
+  }
+
+  function getPreviewImageSrc(src: string | Blob | undefined, images: ImageUpload[]) {
+    if (typeof src !== "string") return undefined;
+
+    let decoded = src;
+    try {
+      decoded = decodeURIComponent(src);
+    } catch {
+      // パーセントエンコードが無効な場合は元の文字列を使う。
+    }
+
+    const upload = images.find((image) =>
+      decoded.includes(image.path) ||
+      decoded.endsWith(image.path.replace(/^\.\//, "")) ||
+      src.replace(/^\.\//, "").split(/[?#]/)[0] === image.path,
+    );
+    if (!upload) return src;
+    return `data:${upload.mimeType || "application/octet-stream"};base64,${upload.base64}`;
   }
 
   return (
@@ -153,28 +186,76 @@ export default function EditorApp({ login }: { login: string }) {
             <label className="flex flex-col gap-1 text-sm">
               サムネイル
               <input value={thumbnail} onChange={(event) => setThumbnail(event.target.value)} placeholder="./images/thumbnail.webp" className="rounded-lg border border-neutral-300 px-3 py-2" />
+              {getPreviewImageSrc(thumbnail, images) !== thumbnail && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={getPreviewImageSrc(thumbnail, images)}
+                  alt="サムネイルプレビュー"
+                  className="mt-2 max-h-32 rounded-lg border border-neutral-200 object-contain"
+                />
+              )}
             </label>
           </div>
 
           <div className="grid gap-5 xl:grid-cols-2">
             <div>
               <h2 className="mb-2 font-semibold">本文</h2>
-              <ArticleEditor initialMarkdown={content} onMarkdownChange={setContent} />
+              <ArticleEditor
+                initialMarkdown={content}
+                onMarkdownChange={setContent}
+                availableImages={[...new Set(imagePaths)]}
+              />
             </div>
             <div className="min-w-0">
               <h2 className="mb-2 font-semibold">プレビュー</h2>
-              <div className="article-editor min-h-[480px] overflow-y-auto rounded-xl border border-neutral-300 bg-white px-5 py-4">
+              <div className="article-body article-editor min-h-[480px] overflow-y-auto rounded-xl border border-neutral-300 bg-white px-5 py-4">
                 <ReactMarkdown
-                  remarkPlugins={[remarkGfm, remarkMath]}
-                  rehypePlugins={[rehypeRaw, rehypeSanitize, rehypeKatex]}
+                  {...getMarkdownSettings(slug || "preview")}
                   components={{
-                    th: ({ align, children }) => (
-                      <th align={typeof align === "string" ? align : undefined}>{children}</th>
+                    pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
+                    p: ({ node, children }) => {
+                      const first = node?.children[0];
+                      const startsWithImage =
+                        first?.type === "element" && first.tagName === "img";
+                      return (
+                        <p data-starts-with-image={startsWithImage || undefined}>
+                          {children}
+                        </p>
+                      );
+                    },
+                    img: ({ src, alt, title }) => {
+                      const previewSrc = getPreviewImageSrc(src, images);
+                      const image = (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={previewSrc}
+                          alt={alt ?? ""}
+                          className={title?.trim() ? "mx-auto mb-0!" : undefined}
+                        />
+                      );
+                      if (!title?.trim()) return image;
+                      return (
+                        <span className="block w-full">
+                          {image}
+                          <span className="text-muted mt-2 block text-center text-sm">
+                            {title}
+                          </span>
+                        </span>
+                      );
+                    },
+                    a: ({ href, ...props }) => (
+                      <Link
+                        {...props}
+                        href={href}
+                        className="link-underline font-normal text-blue-500 visited:text-blue-400"
+                      />
                     ),
-                    td: ({ align, children }) => (
-                      <td align={typeof align === "string" ? align : undefined}>{children}</td>
+                    table: ({ children }) => (
+                      <div className="my-4 max-w-full overflow-x-auto">
+                        <table className="min-w-max">{children}</table>
+                      </div>
                     ),
-                  }}
+                  } satisfies Components}
                 >
                   {content}
                 </ReactMarkdown>
