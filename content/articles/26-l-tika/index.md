@@ -2,7 +2,7 @@
 title: "Lチカをマイコンなしで作ろう"
 date: "2026-12-25"
 draft: false
-thumbnail:
+thumbnail: "./images/oscillo.png"
 ---
 
 RC回路と(シュミットトリガ)インバータでLチカを作ります
